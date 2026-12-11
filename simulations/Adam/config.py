@@ -1,0 +1,7 @@
+LEARNING_RATE: float = 0.001
+
+EPSILON: float = 1e-8
+
+FIRST_MOMENT_DECAY_RATE: float = 0.9
+
+SECOND_MOMENT_DECAY_RATE: float = 0.95
