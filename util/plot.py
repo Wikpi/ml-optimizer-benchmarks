@@ -20,7 +20,7 @@ def plot_model_loss(optimizer: Optimizer, loss: tuple, filepath: str | Path) -> 
     ax.plot(epochs, train_loss, linestyle="-", label="Train")
     ax.plot(epochs, test_loss, linestyle="--", label="Test")
 
-    ax.set_xlabel("Epoch")
+    ax.set_xlabel("Epochs")
     ax.set_ylabel("Loss")
     ax.set_title(f"{optimizer.name} Loss Results (Epochs: {len(train_loss)})")
 
@@ -48,6 +48,8 @@ def plot_model_accuracy(optimizer: Optimizer, accuracy: tuple, filepath: str | P
     ax.plot(epochs, train_accuracy, linestyle="-", label="Train")
     ax.plot(epochs, test_accuracy, linestyle="--", label="Test")
 
+    ax.set_xlabel("Epochs")
+    ax.set_ylabel("Accuracy")
     ax.set_title(f"{optimizer.name} Accuracy Results (Epochs: {len(train_accuracy)})")
     
     ax.set_ylim(0.85, 1.0)
@@ -65,180 +67,295 @@ def plot_model_accuracy(optimizer: Optimizer, accuracy: tuple, filepath: str | P
     plt.close(fig)
 
 
-def plot_model_training_time_comparison(*metrics: TrainingMetrics) -> None:
-    if not metrics:
+def plot_model_training_loss_comparison(behavior_metrics: dict) -> None:
+    if not behavior_metrics:
         raise ValueError("No training metrics provided.")
+
+    seeds = list(behavior_metrics.keys())
+    optimizer_names = behavior_metrics[seeds[0]].keys()
+
+    fig, ax = plt.subplots()
+
+    for optimizer_name in optimizer_names:
+        runs = []
+
+        for seed in seeds:
+            metrics = behavior_metrics[seed][optimizer_name][max(
+                behavior_metrics[seed][optimizer_name]
+            )]
+            runs.append(metrics.train_loss)
+
+        runs = np.array(runs)
+
+        mean = np.mean(runs, axis=0)
+        std = np.std(runs, axis=0, ddof=1)
+
+        epochs = range(1, len(mean) + 1)
+
+        ax.fill_between(epochs, mean - std, mean + std, alpha=0.15)
+        ax.plot(epochs, mean, label=optimizer_name, linewidth=1.8)
+        ax.set_xlim(1, len(mean))
+
+    ax.set_xlabel("Epochs")
+    ax.set_ylabel("Loss")
+    ax.set_title("Mean Training Loss Across Independent Runs")
     
+    ax.legend()
+    ax.grid()
+    fig.tight_layout()
+
+    save_figure("training-loss-mean")
+
+    if config.DETAILED_DISPLAY:
+        plt.show()
+
+    plt.close(fig)
+
+
+def plot_model_test_loss_comparison(behavior_metrics: dict) -> None:
+    if not behavior_metrics:
+        raise ValueError("No training metrics provided.")
+
+    seeds = list(behavior_metrics.keys())
+    optimizer_names = behavior_metrics[seeds[0]].keys()
+
     fig, ax = plt.subplots()
 
-    optimizers: np.ndarray = np.array([])
-    times: np.ndarray = np.array([])
+    for optimizer_name in optimizer_names:
+        runs = []
 
-    for metric in metrics:
-        optimizers = np.append(optimizers, metric.optimizer.name)
-        times = np.append(times, metric.training_time)
+        for seed in seeds:
+            metrics = behavior_metrics[seed][optimizer_name][max(
+                behavior_metrics[seed][optimizer_name]
+            )]
+            runs.append(metrics.test_loss)
 
-    ax.bar(optimizers, times, width=0.5)
-    ax.bar_label(ax.containers[0], fmt="%.2f", padding=3)
+        runs = np.array(runs)
+
+        mean = np.mean(runs, axis=0)
+        std = np.std(runs, axis=0, ddof=1)
+
+        epochs = range(1, len(mean) + 1)
+
+        ax.fill_between(epochs, mean - std, mean + std, alpha=0.15)
+        ax.plot(epochs, mean, label=optimizer_name, linewidth=1.8)
+        ax.set_xlim(1, len(mean))
+
+    ax.set_xlabel("Epochs")
+    ax.set_ylabel("Loss")
+    ax.set_title("Mean Test Loss Across Independent Runs")
+    ax.legend()
+    ax.grid()
+    fig.tight_layout()
+
+    save_figure("test-loss-mean")
+
+    if config.DETAILED_DISPLAY:
+        plt.show()
+
+    plt.close(fig)
+
+
+def plot_model_training_accuracy_comparison(behavior_metrics: dict) -> None:
+    if not behavior_metrics:
+        raise ValueError("No training metrics provided.")
+
+    seeds = list(behavior_metrics.keys())
+    optimizer_names = behavior_metrics[seeds[0]].keys()
+
+    fig, ax = plt.subplots()
+
+    for optimizer_name in optimizer_names:
+        runs = []
+
+        for seed in seeds:
+            metrics = behavior_metrics[seed][optimizer_name][max(
+                behavior_metrics[seed][optimizer_name]
+            )]
+            runs.append(metrics.train_accuracy)
+
+        runs = np.array(runs)
+
+        mean = np.mean(runs, axis=0)
+        std = np.std(runs, axis=0, ddof=1)
+
+        epochs = range(1, len(mean) + 1)
+
+        ax.fill_between(epochs, mean - std, mean + std, alpha=0.15)
+        ax.plot(epochs, mean, label=optimizer_name, linewidth=1.8)
+        ax.set_xlim(1, len(mean))
+
+    ax.set_xlabel("Epochs")
+    ax.set_ylabel("Accuracy")
+    ax.set_title("Mean Training Accuracy Across Independent Runs")
+    ax.set_ylim(0.85, 1.0)
+    ax.legend()
+    ax.grid()
+    fig.tight_layout()
+
+    save_figure("training-accuracy-mean")
+
+    if config.DETAILED_DISPLAY:
+        plt.show()
+
+    plt.close(fig)
+
+
+def plot_model_test_accuracy_comparison(behavior_metrics: dict) -> None:
+    if not behavior_metrics:
+        raise ValueError("No training metrics provided.")
+
+    seeds = list(behavior_metrics.keys())
+    optimizer_names = behavior_metrics[seeds[0]].keys()
+
+    fig, ax = plt.subplots()
+
+    for optimizer_name in optimizer_names:
+        runs = []
+
+        for seed in seeds:
+            metrics = behavior_metrics[seed][optimizer_name][max(
+                behavior_metrics[seed][optimizer_name]
+            )]
+            runs.append(metrics.test_accuracy)
+
+        runs = np.array(runs)
+
+        mean = np.mean(runs, axis=0)
+        std = np.std(runs, axis=0, ddof=1)
+
+        epochs = range(1, len(mean) + 1)
+
+        ax.fill_between(epochs, mean - std, mean + std, alpha=0.15)
+        ax.plot(epochs, mean, label=optimizer_name, linewidth=1.8)
+        ax.set_xlim(1, len(mean))
+
+    ax.set_xlabel("Epochs")
+    ax.set_ylabel("Accuracy")
+    ax.set_title("Mean Test Accuracy Across Independent Runs")
+    ax.set_ylim(0.85, 1.0)
+    ax.legend()
+    ax.grid()
+    fig.tight_layout()
+
+    save_figure("test-accuracy-mean")
+
+    if config.DETAILED_DISPLAY:
+        plt.show()
+
+    plt.close(fig)
+
+
+def plot_model_training_loss_behavior_comparison(behavior_metrics: dict) -> None:
+    if not behavior_metrics:
+        raise ValueError("No training metrics provided.")
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+
+    optimizer_names: list = behavior_metrics[next(iter(behavior_metrics))].keys()
+    optimizer_offsets: list = [-0.1, 0, 0.1]
+
+    for optimizer_name in optimizer_names:
+        losses: list = []
+
+        for seed in behavior_metrics:
+            optimizer_metrics = behavior_metrics[seed][optimizer_name]
+            metrics = optimizer_metrics[max(optimizer_metrics)]
+
+            losses.append(metrics.train_loss[-1])
+
+        ax.scatter(np.arange(1, len(losses) + 1), losses, label=optimizer_name, s=45)
+
+    ax.set_xlabel("Runs")
+    ax.set_ylabel("Loss")
+    ax.set_title("Final Training Loss Across Independent Runs")
+    ax.set_xticks(range(1, len(behavior_metrics) + 1, 2))
+
+    ax.legend()
+    ax.grid()
+    fig.tight_layout()
+
+    save_figure("training-loss-behavior-comparison")
+
+    if config.DETAILED_DISPLAY:
+        plt.show()
+
+    plt.close(fig)
+
+
+def plot_model_test_loss_behavior_comparison(behavior_metrics: dict) -> None:
+    if not behavior_metrics:
+        raise ValueError("No training metrics provided.")
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+
+    optimizer_names: list = behavior_metrics[next(iter(behavior_metrics))].keys()
+
+    for optimizer_name in optimizer_names:
+        losses: list = []
+
+        for seed in behavior_metrics:
+            optimizer_metrics = behavior_metrics[seed][optimizer_name]
+            metrics = optimizer_metrics[max(optimizer_metrics)]
+
+            losses.append(metrics.test_loss[-1])
+
+        ax.scatter(np.arange(1, len(losses) + 1), losses, label=optimizer_name, s=45)
+
+    ax.set_xlabel("Runs")
+    ax.set_ylabel("Loss")
+    ax.set_title("Final Test Loss Across Independent Runs")
+    ax.set_xticks(range(1, len(behavior_metrics) + 1, 2))
+
+    ax.legend()
+    ax.grid()
+    fig.tight_layout()
+
+    save_figure("test-loss-behavior-comparison")
+
+    if config.DETAILED_DISPLAY:
+        plt.show()
+
+    plt.close(fig)
+
+
+def plot_model_training_time_comparison(behavior_metrics: dict) -> None:
+    if not behavior_metrics:
+        raise ValueError("No training metrics provided.")
+
+    seeds = list(behavior_metrics.keys())
+    optimizer_names = behavior_metrics[seeds[0]].keys()
+
+    fig, ax = plt.subplots()
+
+    for optimizer_name in optimizer_names:
+        epoch_counts = sorted(behavior_metrics[seeds[0]][optimizer_name].keys())
+
+        means = []
+        stds = []
+
+        for epoch_count in epoch_counts:
+            times = []
+
+            for seed in seeds:
+                metrics = behavior_metrics[seed][optimizer_name][epoch_count]
+                times.append(metrics.training_time)
+
+            means.append(np.mean(times))
+            stds.append(np.std(times, ddof=1))
+
+        ax.errorbar(epoch_counts, means, yerr=stds, marker="o", capsize=4, label=optimizer_name)
+
+    ax.set_xlabel("Epochs")
+    ax.set_ylabel("Time (s)")
+    ax.set_title("Mean Training Time Across Independent Runs")
     
-    ax.margins(x=0.15)
-
-    ax.set_xlabel("Optimizer")
-    ax.set_ylabel("Training Time (s)")
-    ax.set_title(f"Training Time Comparison (Epochs: {len(metrics[0].train_loss)})")
-
-    fig.tight_layout()
-
-    save_figure(f"training-time-comparison_epochs-{len(metrics[0].train_loss)}")
-
-    if config.DETAILED_DISPLAY:
-        plt.show()
-
-    plt.close(fig)
-
-
-def plot_model_training_loss_comparison(*metrics: TrainingMetrics) -> None:
-    if not metrics:
-        raise ValueError("No training metrics provided.")
-
-    fig, ax = plt.subplots()
-
-    for metric in metrics:
-        epochs = range(1, len(metric.train_loss) + 1)
-
-        ax.plot(epochs, metric.train_loss, label=metric.optimizer.name)
-
-    ax.set_xlabel("Epoch")
-    ax.set_ylabel("Training Loss")
-    ax.set_title(f"Training Loss Comparison (Epochs: {len(metrics[0].train_loss)})")
-
-    ax.set_xlim(1, len(metrics[0].train_loss))
-
+    ax.set_xticks(epoch_counts)
     ax.legend()
     ax.grid()
     fig.tight_layout()
 
-    save_figure(f"training-loss-comparison_epochs-{len(metrics[0].train_loss)}")
-
-    if config.DETAILED_DISPLAY:
-        plt.show()
-
-    plt.close(fig)
-
-
-def plot_model_test_loss_comparison(*metrics: TrainingMetrics) -> None:
-    if not metrics:
-        raise ValueError("No training metrics provided.")
-
-    fig, ax = plt.subplots()
-
-    for metric in metrics:
-        epochs = range(1, len(metric.test_loss) + 1)
-
-        ax.plot(epochs, metric.test_loss, label=metric.optimizer.name)
-
-    ax.set_xlabel("Epoch")
-    ax.set_ylabel("Test Loss")
-    ax.set_title(f"Test Loss Comparison (Epochs: {len(metrics[0].test_loss)})")
-
-    ax.set_xlim(1, len(metrics[0].test_loss))
-
-    ax.legend()
-    ax.grid()
-    fig.tight_layout()
-
-    save_figure(f"test-loss-comparison_epochs-{len(metrics[0].test_loss)}")
-
-    if config.DETAILED_DISPLAY:
-        plt.show()
-
-    plt.close(fig)
-
-
-def plot_model_training_accuracy_comparison(*metrics: TrainingMetrics) -> None:
-    if not metrics:
-        raise ValueError("No training metrics provided.")
-
-    fig, ax = plt.subplots()
-
-    for metric in metrics:
-        epochs = range(1, len(metric.train_accuracy) + 1)
-
-        ax.plot(epochs, metric.train_accuracy, label=metric.optimizer.name)
-
-    ax.set_xlabel("Epoch")
-    ax.set_ylabel("Training Accuracy")
-    ax.set_title(f"Training Accuracy Comparison (Epochs: {len(metrics[0].train_accuracy)})")
-
-    ax.set_ylim(0.85, 1.0)
-    ax.set_xlim(1, len(metrics[0].train_accuracy))
-
-    ax.legend()
-    ax.grid()
-    fig.tight_layout()
-
-    save_figure(f"training-accuracy-comparison_epochs-{len(metrics[0].train_accuracy)}")
-
-    if config.DETAILED_DISPLAY:
-        plt.show()
-
-    plt.close(fig)
-
-
-def plot_model_test_accuracy_comparison(*metrics: TrainingMetrics) -> None:
-    if not metrics:
-        raise ValueError("No training metrics provided.")
-
-    fig, ax = plt.subplots()
-
-    for metric in metrics:
-        epochs = range(1, len(metric.test_accuracy) + 1)
-
-        ax.plot(epochs, metric.test_accuracy, label=metric.optimizer.name)
-
-    ax.set_xlabel("Epoch")
-    ax.set_ylabel("Test Accuracy")
-    ax.set_title(f"Test Accuracy Comparison (Epochs: {len(metrics[0].test_accuracy)})")
-
-    ax.set_ylim(0.85, 1.0)
-    ax.set_xlim(1, len(metrics[0].test_accuracy))
-
-    ax.legend()
-    ax.grid()
-    fig.tight_layout()
-
-    save_figure(f"test-accuracy-comparison_epochs-{len(metrics[0].test_accuracy)}")
-
-    if config.DETAILED_DISPLAY:
-        plt.show()
-
-    plt.close(fig)
-
-
-def plot_model_best_epoch_comparison(*metrics: TrainingMetrics) -> None:
-    if not metrics:
-        raise ValueError("No training metrics provided.")
-
-    fig, ax = plt.subplots()
-
-    optimizers: np.ndarray = np.array([])
-    best_epochs: np.ndarray = np.array([])
-
-    for metric in metrics:
-        optimizers = np.append(optimizers, metric.optimizer.name)
-        best_epochs = np.append(best_epochs, np.argmin(metric.test_loss) + 1)
-
-    bars = ax.bar(optimizers, best_epochs, width=0.5)
-    ax.bar_label(bars, fmt="%.0f", padding=3)
-
-    ax.set_xlabel("Optimizer")
-    ax.set_ylabel("Epoch")
-    ax.set_title(f"Best Test Loss Epoch Comparison (Max Epochs: {len(metrics[0].test_loss)})")
-
-    ax.margins(x=0.15)
-    fig.tight_layout()
-
-    save_figure(f"best-test-loss-epoch-comparison_epochs-{len(metrics[0].test_loss)}")
+    save_figure("training-time-mean")
 
     if config.DETAILED_DISPLAY:
         plt.show()

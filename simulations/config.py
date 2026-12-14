@@ -1,0 +1,9 @@
+NEURAL_NETWORK_LAYERS: int = 2
+
+NEURAL_NETWORK_LAYER_NEURONS: int = 10
+
+EPOCHS: list[int] = [50, 100, 200]
+
+BATCH_SIZE: int = 100
+
+RANDOM_SEEDS: list[int] = range(1, 30 + 1)

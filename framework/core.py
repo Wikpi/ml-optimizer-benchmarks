@@ -29,7 +29,7 @@ class TrainingMetrics:
         self.train_accuracy = np.array([])
         self.test_loss = np.array([])
         self.test_accuracy = np.array([])
-        self.training_time = -1 
+        self.training_time = 0.0
 
 
 def train_and_evaluate(framework: tuple, hyperparameters: tuple, dataset: tuple) -> tuple:
@@ -44,7 +44,7 @@ def train_and_evaluate(framework: tuple, hyperparameters: tuple, dataset: tuple)
     train_dataset, test_dataset = dataset
 
     metrics: TrainingMetrics = TrainingMetrics(optimizer)
-
+    
     for epoch in range(epochs):
         epoch_train_time: float = time.perf_counter()
 
@@ -81,7 +81,7 @@ def train_model(framework: tuple, batch_size: int, dataset: tuple) -> tuple:
 
         predictions: np.ndarray = np.argmax(probabilities, axis=1)
 
-        total_loss += loss * len(x_batch)
+        total_loss += loss * len(y_batch)
         total_correct += np.sum(predictions == y_batch)
 
         model.backward(probabilities, y_batch)
